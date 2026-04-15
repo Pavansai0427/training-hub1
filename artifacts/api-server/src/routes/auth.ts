@@ -7,8 +7,10 @@ const ADMIN_USERNAME = process.env.ADMIN_USERNAME || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "admin123";
 
 router.post("/auth/admin/login", async (req, res): Promise<void> => {
+  req.log.info({ body: req.body, contentType: req.headers["content-type"] }, "Admin login attempt");
   const parsed = AdminLoginBody.safeParse(req.body);
   if (!parsed.success) {
+    req.log.warn({ errors: parsed.error.errors, body: req.body }, "Admin login validation failed");
     res.status(400).json({ error: parsed.error.message });
     return;
   }

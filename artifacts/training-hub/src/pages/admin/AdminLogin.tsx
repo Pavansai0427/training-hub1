@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function AdminLogin() {
   const [, navigate] = useLocation();
-  const [form, setForm] = useState({ username: "", password: "" });
+  const [form, setForm] = useState({ username: "admin", password: "admin123" });
   const { toast } = useToast();
   const adminLogin = useAdminLogin();
 
