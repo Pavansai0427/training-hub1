@@ -3,20 +3,33 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Training Hub API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: courses
+    description: Course management
+  - name: leads
+    description: Lead management
+  - name: auth
+    description: Authentication
+  - name: admin
+    description: Admin operations
+  - name: testimonials
+    description: Testimonials management
+  - name: faqs
+    description: FAQ management
+  - name: stats
+    description: Site statistics
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +37,358 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /courses:
+    get:
+      operationId: getCourses
+      tags: [courses]
+      summary: List all courses
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: difficulty
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: published
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a new course (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseBody"
+      responses:
+        "201":
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /courses/trending:
+    get:
+      operationId: getTrendingCourses
+      tags: [courses]
+      summary: Get trending courses
+      responses:
+        "200":
+          description: Trending courses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Course"
+
+  /courses/{id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a single course
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Course detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+        "404":
+          description: Not found
+    put:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course (Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCourseBody"
+      responses:
+        "200":
+          description: Course updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course (Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /courses/{id}/toggle-publish:
+    patch:
+      operationId: toggleCoursePublish
+      tags: [courses]
+      summary: Toggle course publish status (Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated course
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /leads:
+    get:
+      operationId: getLeads
+      tags: [leads]
+      summary: Get all leads (Admin)
+      responses:
+        "200":
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a lead (brochure download / contact)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeadBody"
+      responses:
+        "201":
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/send-otp:
+    post:
+      operationId: sendOtp
+      tags: [leads]
+      summary: Send OTP to phone number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendOtpBody"
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpResponse"
+
+  /leads/verify-otp:
+    post:
+      operationId: verifyOtp
+      tags: [leads]
+      summary: Verify OTP
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyOtpBody"
+      responses:
+        "200":
+          description: OTP verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OtpVerifyResponse"
+
+  /auth/admin/login:
+    post:
+      operationId: adminLogin
+      tags: [auth]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "401":
+          description: Unauthorized
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get dashboard stats (Admin)
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /testimonials:
+    get:
+      operationId: getTestimonials
+      tags: [testimonials]
+      summary: Get all testimonials
+      responses:
+        "200":
+          description: List of testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+    post:
+      operationId: createTestimonial
+      tags: [testimonials]
+      summary: Create a testimonial (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTestimonialBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Testimonial"
+
+  /testimonials/{id}:
+    delete:
+      operationId: deleteTestimonial
+      tags: [testimonials]
+      summary: Delete a testimonial (Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /faqs:
+    get:
+      operationId: getFaqs
+      tags: [faqs]
+      summary: Get all FAQs
+      responses:
+        "200":
+          description: List of FAQs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Faq"
+    post:
+      operationId: createFaq
+      tags: [faqs]
+      summary: Create a FAQ (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFaqBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Faq"
+
+  /faqs/{id}:
+    delete:
+      operationId: deleteFaq
+      tags: [faqs]
+      summary: Delete a FAQ (Admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /stats/site:
+    get:
+      operationId: getSiteStats
+      tags: [stats]
+      summary: Get site-wide stats for landing page
+      responses:
+        "200":
+          description: Site stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +399,422 @@ components:
       required:
         - status
 
+    Course:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        shortDescription:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        duration:
+          type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        imageUrl:
+          type: string
+        brochureUrl:
+          type: string
+        curriculum:
+          type: array
+          items:
+            type: string
+        toolsCovered:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        instructorName:
+          type: string
+        instructorBio:
+          type: string
+        instructorImageUrl:
+          type: string
+        placementInfo:
+          type: string
+        isPublished:
+          type: boolean
+        isTrending:
+          type: boolean
+        enrollmentCount:
+          type: integer
+        viewCount:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - slug
+        - description
+        - shortDescription
+        - category
+        - difficulty
+        - duration
+        - rating
+        - reviewCount
+        - imageUrl
+        - curriculum
+        - toolsCovered
+        - skills
+        - instructorName
+        - instructorBio
+        - placementInfo
+        - isPublished
+        - isTrending
+        - enrollmentCount
+        - viewCount
+        - createdAt
+
+    CreateCourseBody:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        shortDescription:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        duration:
+          type: string
+        imageUrl:
+          type: string
+        brochureUrl:
+          type: string
+        curriculum:
+          type: array
+          items:
+            type: string
+        toolsCovered:
+          type: array
+          items:
+            type: string
+        skills:
+          type: array
+          items:
+            type: string
+        instructorName:
+          type: string
+        instructorBio:
+          type: string
+        instructorImageUrl:
+          type: string
+        placementInfo:
+          type: string
+        isPublished:
+          type: boolean
+        isTrending:
+          type: boolean
+      required:
+        - title
+        - description
+        - shortDescription
+        - category
+        - difficulty
+        - duration
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        message:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        type:
+          type: string
+        isVerified:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - type
+        - isVerified
+        - createdAt
+
+    CreateLeadBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        message:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        type:
+          type: string
+      required:
+        - name
+        - email
+        - phone
+        - type
+
+    SendOtpBody:
+      type: object
+      properties:
+        phone:
+          type: string
+      required:
+        - phone
+
+    OtpResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    VerifyOtpBody:
+      type: object
+      properties:
+        phone:
+          type: string
+        otp:
+          type: string
+      required:
+        - phone
+        - otp
+
+    OtpVerifyResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        token:
+          type: string
+      required:
+        - success
+        - message
+
+    AdminLoginBody:
+      type: object
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+
+    AdminLoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            username:
+              type: string
+            role:
+              type: string
+          required:
+            - id
+            - username
+            - role
+      required:
+        - token
+        - user
+
+    AdminStats:
+      type: object
+      properties:
+        totalLeads:
+          type: integer
+        totalDownloads:
+          type: integer
+        totalCourseViews:
+          type: integer
+        totalCourses:
+          type: integer
+        publishedCourses:
+          type: integer
+        recentLeads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        leadsByType:
+          type: object
+          properties:
+            brochure:
+              type: integer
+            contact:
+              type: integer
+            enroll:
+              type: integer
+          required:
+            - brochure
+            - contact
+            - enroll
+      required:
+        - totalLeads
+        - totalDownloads
+        - totalCourseViews
+        - totalCourses
+        - publishedCourses
+        - recentLeads
+        - leadsByType
+
+    Testimonial:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        company:
+          type: string
+        content:
+          type: string
+        rating:
+          type: number
+        imageUrl:
+          type: string
+        videoUrl:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - role
+        - content
+        - rating
+        - createdAt
+
+    CreateTestimonialBody:
+      type: object
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+        company:
+          type: string
+        content:
+          type: string
+        rating:
+          type: number
+        imageUrl:
+          type: string
+        videoUrl:
+          type: string
+        courseId:
+          type: integer
+        courseName:
+          type: string
+      required:
+        - name
+        - role
+        - content
+        - rating
+
+    Faq:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        answer:
+          type: string
+        category:
+          type: string
+        order:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - question
+        - answer
+        - createdAt
+
+    CreateFaqBody:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+        category:
+          type: string
+        order:
+          type: integer
+      required:
+        - question
+        - answer
+
+    SiteStats:
+      type: object
+      properties:
+        totalLearners:
+          type: integer
+        placementRate:
+          type: number
+        avgRating:
+          type: number
+        totalCourses:
+          type: integer
+        companiesHiring:
+          type: integer
+      required:
+        - totalLearners
+        - placementRate
+        - avgRating
+        - totalCourses
+        - companiesHiring

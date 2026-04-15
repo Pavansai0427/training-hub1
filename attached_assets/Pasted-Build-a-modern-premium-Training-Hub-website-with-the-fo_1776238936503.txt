@@ -1,0 +1,104 @@
+Build a modern, premium Training Hub website with the following requirements:
+
+Tech Stack:
+- Frontend: React (with Vite) + Tailwind CSS + Framer Motion (for animations)
+- Backend: Node.js + Express
+- Database: MongoDB
+- Authentication: JWT + OTP verification (via Twilio or similar)
+- File Storage: Cloudinary or AWS S3 (for brochures)
+- Admin Panel: Role-based (Super Admin)
+
+Pages Required:
+
+1. Landing Page (Highly Premium & Conversion Focused)
+- Modern hero section with animation (headline, CTA buttons: "Explore Courses", "Download Brochure")
+- Trending courses carousel
+- Student success stats (placements, learners, ratings)
+- Testimonials with video support
+- Partner companies logos section
+- CTA banners (Enroll Now / Talk to Counselor via WhatsApp)
+- Sticky navbar + responsive mobile-first design
+- Dark/light mode toggle
+
+2. Courses Page
+- Grid layout of courses (cards with image, title, duration, level, rating)
+- Filters: category (Tech, Marketing, HR), difficulty, duration
+- Search functionality
+- Each course card clickable → navigates to Course Detail Page
+
+3. Course Detail Page
+- Course overview (description, curriculum, tools covered)
+- Skills you will learn
+- Instructor details
+- Reviews & ratings
+- Placement assistance info
+- "Download Brochure" button
+- "Enroll Now" CTA
+- Related courses section
+
+4. Contact Us Page
+- Contact form (name, email, phone, message)
+- Google Maps embed
+- WhatsApp quick chat button
+- Social media links
+
+Brochure Download Flow (Important Feature):
+- When user clicks "Download Brochure":
+  → Open modal popup form
+  → Fields: Name, Email, Phone Number
+  → OTP verification for phone
+  → After successful OTP verification → enable "Download Brochure" button
+  → Allow:
+     - Direct PDF download
+     - OR View brochure in browser (PDF viewer)
+- Save all form data in database as "Leads"
+
+Courses List to Include:
+- .NET
+- MERN Stack + DSA
+- MERN Full Stack
+- Python Full Stack
+- Flutter (Dart + Android Development)
+- AI & ML
+- Data Analyst + AI
+- Data Science + AI
+- Generative AI
+- Automation Testing (Selenium with Java & Python)
+- Digital Marketing
+- HRMS
+
+Admin Panel (Super Admin Features):
+- Secure login
+- Dashboard with analytics (total leads, downloads, course views)
+- Leads management (view/export CSV)
+- Add/Edit/Delete Courses
+- Upload/Edit brochures (PDF)
+- Dynamic page builder (create new pages with title + content editor)
+- Manage testimonials, banners, FAQs
+- Control course visibility (publish/unpublish)
+
+Extra Premium Features (Important for modern users):
+- AI Chatbot (basic FAQ + course suggestions)
+- WhatsApp integration (click-to-chat)
+- Lazy loading + performance optimized
+- SEO optimized (meta tags, schema)
+- PWA support (installable web app)
+- Email notifications on lead capture
+- Download tracking analytics
+- Multi-language support (English + Telugu optional)
+- Micro-interactions & smooth animations
+- Exit intent popup for lead capture
+- Sticky "Call Now" button on mobile
+
+Design Requirements:
+- Clean, premium UI like top edtech platforms
+- Use glassmorphism / neumorphism elements
+- Smooth transitions using Framer Motion
+- Fully responsive (mobile-first)
+- Fast loading and optimized
+
+Deliver:
+- Fully functional frontend + backend
+- API endpoints for courses, leads, auth
+- Clean folder structure
+- Instructions to run locally
